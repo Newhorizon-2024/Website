@@ -1,4 +1,4 @@
-import { calamityTier } from "./calamity-score.js?v=26.11.29.5";
+import { calamityTier } from "./calamity-score.js?v=26.11.30.1";
 import { initializeEffectPreview } from "./effect-preview.js?v=26.11.28.5";
 
 // Display order follows the labels' pinyin (A–Z), with Latin names in the same sequence.

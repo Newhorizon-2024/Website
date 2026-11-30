@@ -6,7 +6,7 @@ import { playlist }
 
 import {
     applySongVisuals, initializeSongVisualizer
-} from "./song-visuals.js?v=26.11.29.5";
+} from "./song-visuals.js?v=26.11.30.1";
 
 import {
     initializeWakeVolumeSlider

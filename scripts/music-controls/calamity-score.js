@@ -3,7 +3,7 @@ export const revelation = 374.173;
 export const defaultDuration = 733.388;
 const coda = 8 * 60 + 25;
 const turn = coda + 13;
-const whitePeak = 10 * 60 + 12;
+const whitePeak = 10 * 60 + 6;
 const nativeMotion = whitePeak + 18;
 const nativeSky = whitePeak + 26;
 const clamp = value => Math.max(0, Math.min(1, value));

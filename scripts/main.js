@@ -1,4 +1,4 @@
-import { cubeScore } from "./music-controls/calamity-score.js?v=26.11.29.5";
+import { cubeScore } from "./music-controls/calamity-score.js?v=26.11.30.1";
 import { createCalamityCubes, recycleScoredCube } from "./effects/calamity-cubes.js?v=26.11.29.5";
 
 /* ===========================

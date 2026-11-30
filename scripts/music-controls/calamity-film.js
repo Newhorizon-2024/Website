@@ -1,5 +1,5 @@
 import { trackWaveforms } from "./track-waveforms-data.js?v=26.11.28.4";
-import { scoreAt, setCubeScore, defaultDuration } from "./calamity-score.js?v=26.11.29.5";
+import { scoreAt, setCubeScore, defaultDuration } from "./calamity-score.js?v=26.11.30.1";
 
 const track = "media/Stained, Brutal Calamity - DM DOKURO.mp3";
 const trackURL = new URL(track, document.baseURI).href;
@@ -132,6 +132,6 @@ export function syncCalamityFilm(media, selected, reduce, automatic, updateTier,
     }
     audio=media;
     if(!sky)prepare();
-    loading??=import('./calamity-lyrics.js?v=26.11.29.4').then(module=>{cues=module.cues;if(active)showLine(audio.currentTime*1000);}).catch(()=>{loading=null;});
+    loading??=import('./calamity-lyrics.js?v=26.11.30.1').then(module=>{cues=module.cues;if(active)showLine(audio.currentTime*1000);}).catch(()=>{loading=null;});
     root.classList.add('calamity-playing'); render();
 }
