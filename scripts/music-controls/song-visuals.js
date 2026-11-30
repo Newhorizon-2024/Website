@@ -1,6 +1,7 @@
-import { songEffects, effectLevel, initializeEffectMenu } from "./effect-menu.js?v=26.11.28.4";
+import { syncCalamityFilm } from "./calamity-film.js?v=26.11.29.5";
+import { songEffects, effectLevel, initializeEffectMenu, followsSong } from "./effect-menu.js?v=26.11.29.5";
 import { mobileDevice, readPad } from "../device-input.js?v=26.11.24.1";
-import { applyShadowflameSong } from "../effects/shadowflame.js?v=26.11.28.4";
+import { applyShadowflameSong } from "../effects/shadowflame.js?v=26.11.28.5";
 import { syncPixelSnow } from "../effects/pixel-snow.js?v=26.11.28.2";
 import { trackWaveforms } from "./track-waveforms-data.js?v=26.11.28.4";
 
@@ -431,11 +432,17 @@ export function initializeSongVisualizer(volumeSpectrum, initialSong) {
     applySongVisuals(initialSong);
 }
 
+function setCalamityLayers(mask) {
+    applyShadowflameSong(Boolean(mask & 1) && effects.has("flame"), Boolean(mask & 2) && effects.has("sparks"), backgroundMusic);
+}
+
 function syncVisualizer() {
+    syncCalamityFilm(backgroundMusic, currentSong?.visualEffect === "shadowflame" && effects.has("flame") && playing && !pageAway && !document.hidden, reduceMotion.matches, followsSong(), refreshEffectMenu, setCalamityLayers);
     syncSummitGame();
     syncPixelSnow(snowSelected && !backgroundMusic?.ended, playing, document.hidden || pageAway,
         reduceMotion.matches, backgroundMusic, snowScore, snowBands, effects);
-    const speed = playing && effects.has("cubes") ? effectLevel("cubes", currentSong) : 1;
+    const filmControlsSpeed = currentSong?.visualEffect === "shadowflame" && followsSong();
+    const speed = playing && !filmControlsSpeed && effects.has("cubes") ? effectLevel("cubes", currentSong) : 1;
     if (window.globalSpeedMultiplier !== speed) {
         window.globalSpeedMultiplier = speed;
         fadeCubeColor(({4:"#666666", 6:"#444444", 8:"#222222"})[speed] || "#888888");

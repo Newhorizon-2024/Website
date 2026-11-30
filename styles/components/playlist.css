@@ -120,6 +120,7 @@
     display: none;
 }
 
+#playlist-container.is-open .playlist-song.awaiting-song-view:not(:focus-within) { opacity: 0; }
 #playlist-container.is-open .playlist-song.in-playlist-view {
     animation: playlist-item-enter .36s ease-out var(--song-delay, 0ms) backwards;
 }
@@ -404,4 +405,8 @@
         animation: none !important;
         transition: none !important;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #playlist-container.is-open .playlist-song.awaiting-song-view:not(:focus-within) { opacity: 1; }
 }

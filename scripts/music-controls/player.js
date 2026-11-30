@@ -6,7 +6,7 @@ import { playlist }
 
 import {
     applySongVisuals, initializeSongVisualizer
-} from "./song-visuals.js?v=26.11.28.4";
+} from "./song-visuals.js?v=26.11.29.5";
 
 import {
     initializeWakeVolumeSlider
@@ -396,6 +396,18 @@ function seekAudio() {
 =========================== */
 
 let songVisibility;
+const waitingSince = new WeakMap();
+
+function resetSongReveal(row, expanded) {
+    songVisibility?.unobserve(row);
+    row.classList.remove("in-playlist-view");
+    row.classList.toggle("awaiting-song-view", expanded && !!songVisibility);
+    if (expanded && songVisibility) {
+        waitingSince.set(row, performance.now());
+        songVisibility.observe(row);
+    } else waitingSince.delete(row);
+}
+
 function observePlaylist(open) {
     songVisibility?.disconnect();
     songVisibility = null;
@@ -405,17 +417,17 @@ function observePlaylist(open) {
         let stagger = 0;
         for (const entry of entries) {
             const row = entry.target;
-            if (entry.isIntersecting && entry.intersectionRect.height > 0) {
-                row.style.setProperty("--song-delay", Math.min(stagger++, 5) * 35 + "ms");
-                row.classList.add("in-playlist-view");
-            } else row.classList.remove("in-playlist-view");
+            if (!entry.isIntersecting || !entry.intersectionRect.height ||
+                !waitingSince.has(row) || entry.time < waitingSince.get(row)) continue;
+            row.style.setProperty("--song-delay", Math.min(stagger++, 5)*35+"ms");
+            row.classList.replace("awaiting-song-view", "in-playlist-view");
+            waitingSince.delete(row);
+            observer.unobserve(row);
         }
     }, {root:playlistContainer, threshold:[0, .02]});
     songVisibility = observer;
-    for (const row of playlistList.querySelectorAll(".playlist-song")) {
-        row.classList.remove("in-playlist-view");
-        observer.observe(row);
-    }
+    for (const row of playlistList.querySelectorAll(".playlist-song"))
+        resetSongReveal(row, !row.classList.contains("is-collapsed"));
 }
 
 function togglePlaylist() {
@@ -444,10 +456,7 @@ function togglePlaylist() {
     );
 
     observePlaylist(!isOpen);
-    if (isOpen) {
-        document.getElementById("song-effects-menu").hidden = true;
-        document.getElementById("song-effects-btn").setAttribute("aria-expanded","false");
-    }
+    if (isOpen) playlistContainer.dispatchEvent(new Event("playlistclose"));
 
     playlistButton.classList.toggle(
         "active",
@@ -694,16 +703,8 @@ function togglePlaylistGroup(
             "playlist-separator"
         )
     ) {
-        if (isCollapsed) {
-            nextItem.classList.remove(
-                "is-collapsed"
-            );
-        } else {
-            nextItem.classList.add(
-                "is-collapsed"
-            );
-        }
-
+        resetSongReveal(nextItem, isCollapsed);
+        nextItem.classList.toggle("is-collapsed", !isCollapsed);
 
         nextItem =
             nextItem.nextElementSibling;

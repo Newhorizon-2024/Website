@@ -36,7 +36,32 @@ function buildSparkSprite(coreHex) {
     return c;
 }
 
-function createShadowflame(container, reducedMotion) {
+// Static pixel silhouette for reduced motion and devices without WebGL2.
+let stillFlame;
+function installStillFlame(container) {
+    if (!stillFlame) {
+        const plate = document.createElement("canvas");
+        plate.width = 192;
+        plate.height = 110;
+        const brush = plate.getContext("2d");
+        if (!brush) return;
+        for (let x = 0; x < plate.width; x++) {
+            const side = Math.abs(2*x/(plate.width-1)-1);
+            const shape = 10+44*side*side;
+            const tongues = .62+.16*Math.sin(x*.14)+.12*Math.cos(x*.35+1)+.09*Math.sin(x*.57);
+            for (const [height, opacity] of [[1,.42],[.75,.76],[.42,1]]) {
+                const depth = Math.round(shape*tongues*height);
+                brush.fillStyle = "rgba(255,255,255,"+opacity+")";
+                brush.fillRect(x,plate.height-depth,1,depth);
+            }
+        }
+        stillFlame = 'url("'+plate.toDataURL()+'")';
+    }
+    container.classList.add("use-still-flame");
+    container.style.setProperty("--still-flame",stillFlame);
+}
+
+export function createShadowflame(container, reducedMotion, cinematic = false) {
     const live = { ...CONFIG, paused: false, reducedMotion };
     const canvas = document.createElement("canvas");
     canvas.className = "shadowflame-canvas";
@@ -80,6 +105,7 @@ function createShadowflame(container, reducedMotion) {
         gl = null;
     }
     if (gl) container.append(canvas);
+    if (!gl || reducedMotion) installStillFlame(container);
     const u = gl && Object.fromEntries(["iResolution","iTime","uSpeed","uWarp","uDetail","uShimmer","uHeight","uWidth","uGrain","uCoreColor","uFlameColor","uBgColor"].map(name => [name,gl.getUniformLocation(program,name)]));
     const sparkCanvas = document.createElement("canvas");
     sparkCanvas.className = "shadowflame-sparks";
@@ -89,12 +115,13 @@ function createShadowflame(container, reducedMotion) {
     const sparkDpr = Math.min(devicePixelRatio || 1,2);
     let sparkW = 0, sparkH = 0, sparks = [], sprite = null, spriteKey = "";
 
+    let sparkSeconds = 0;
     const makeSpark = initial => {
         const travel = sparkH + 16;
         const delay = Math.random() * sparkH * (initial ? .96 : .08);
         const start = live.reducedMotion && initial ? Math.random() * travel : -delay;
         return { x:Math.random()*sparkW, distance:start, travel,
-            vy:.55+Math.random()*1.25, sway:Math.random()*Math.PI*2,
+            period:7+Math.random()*4, vy:.55+Math.random()*1.25, sway:Math.random()*Math.PI*2,
             size:live.sparkSize*(.35+Math.random()*Math.random()*1.9), seed:Math.random()*Math.PI*2 };
     };
     const syncSparkCount = () => {
@@ -108,6 +135,7 @@ function createShadowflame(container, reducedMotion) {
         syncSparkCount();
         if (sparks.length === 0) return;
         const L = live;
+        sparkSeconds += dt*m;
         const rise = L.sparkSpeed*m;
         const key = L.coreColor;
         if (key !== spriteKey) { sprite = buildSparkSprite(key); spriteKey = key; }
@@ -124,7 +152,7 @@ function createShadowflame(container, reducedMotion) {
             const x = s.x + 12*Math.sin(s.sway+s.distance*.009);
             const fadeIn = Math.min(1,life*15);
             const fadeOut = Math.min(1,(1-life)*9);
-            const flick = 0.55+0.45*Math.sin(s.seed+y*0.2);
+            const flick = 0.73+0.27*Math.sin(s.seed+sparkSeconds*2*Math.PI/s.period);
             const a = fadeIn*fadeOut*flick*(0.45+0.55*m);
             if (a <= 0.01) continue;
             const rad = (s.size*(1-life*0.35)+0.5)*1.9;
@@ -143,8 +171,10 @@ function createShadowflame(container, reducedMotion) {
         gl.useProgram(program);
         gl.uniform1f(u.iTime,simTime);
         for (const [name,value] of [["uSpeed",live.speed],["uWarp",live.warp],["uDetail",live.detail],["uShimmer",live.shimmer],["uHeight",live.height],["uWidth",live.flameWidth],["uGrain",live.grain]]) gl.uniform1f(u[name],value);
-        gl.uniform3fv(u.uCoreColor,hexToRgb(live.coreColor));
-        gl.uniform3fv(u.uFlameColor,hexToRgb(live.flameColor));
+        // The preview and cross-song mixes retain their original palette.
+        const red = cinematic ? Number(container.ownerDocument.documentElement.style.getPropertyValue("--calamity-red")) || 0 : 0;
+        gl.uniform3f(u.uCoreColor, 1, 1-.64*red, 1-.85*red);
+        gl.uniform3f(u.uFlameColor, .83+.12*red, .83-.74*red, .83-.76*red);
         gl.uniform3fv(u.uBgColor,hexToRgb(live.backgroundColor));
     };
     const renderStill = () => {
@@ -154,7 +184,7 @@ function createShadowflame(container, reducedMotion) {
     const loop = createAnimationLoop({
         target: container,
         // 只控制绘制分辨率/帧率，不更改着色器或运动公式。
-        fps: 30, dpr: rect => Math.min(1.25,Math.sqrt(1000000/Math.max(1,rect.width*rect.height))),
+        fps: 30, dpr: rect => 1 / Math.max(2, Math.round(rect.width/330)),
         gl: () => gl,
         onResize: ({width,height,dpr}) => {
             const w = Math.max(1,Math.floor(width)), h = Math.max(1,Math.floor(height));
@@ -181,7 +211,11 @@ function createShadowflame(container, reducedMotion) {
             if (L.sparks) stepAndDrawSparks(dt,motion);
             if ((!L.sparks && (!gl || contextLost)) || (wantMotion === 0 && motion === 0)) return false;
         },
-        onDispose: () => { sprite = null; sparks = []; disposeGL(); sparkCanvas.remove(); }
+        onDispose: () => {
+            sprite = null; sparks = []; disposeGL(); sparkCanvas.remove();
+            if (gl && !contextLost) gl.getExtension("WEBGL_lose_context")?.loseContext();
+            container.classList.remove("use-still-flame");
+        }
     });
     const io = new IntersectionObserver(([entry]) => {
         isVisible = entry.isIntersecting;
@@ -190,12 +224,15 @@ function createShadowflame(container, reducedMotion) {
     io.observe(container);
     const onContextLost = event => {
         event.preventDefault(); contextLost = true;
+        installStillFlame(container);
         container.classList.add("is-fallback"); canvas.style.visibility = "hidden";
     };
     canvas.addEventListener("webglcontextlost",onContextLost);
     loop.resize(); loop.start();
     return {
         setState({flame, sparks, paused = false, reducedMotion = false, pageVisible = true}) {
+            if (reducedMotion && !live.reducedMotion) installStillFlame(container);
+            if (!reducedMotion && gl && !contextLost) container.classList.remove("use-still-flame");
             live.flame = flame; live.sparks = sparks;
             canvas.style.opacity = flame ? "1" : "0";
             sparkCanvas.style.opacity = sparks ? "1" : "0";
@@ -241,7 +278,7 @@ function connectAudio(audio) {
             }
             layer.hidden = false;
             layer.classList.toggle("sparks-only", !flame);
-            if (!engine) engine = createShadowflame(layer,reduced.matches);
+            if (!engine) engine = createShadowflame(layer,reduced.matches,true);
             layer.classList.add("is-visible");
             engine.setState({ flame, sparks, reducedMotion: reduced.matches, pageVisible: true });
         } else if (layer) {

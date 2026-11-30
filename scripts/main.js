@@ -1,3 +1,6 @@
+import { cubeScore } from "./music-controls/calamity-score.js?v=26.11.29.5";
+import { createCalamityCubes, recycleScoredCube } from "./effects/calamity-cubes.js?v=26.11.29.5";
+
 /* ===========================
    1. 全局设置
 =========================== */
@@ -138,6 +141,8 @@ directionalLight.position
     .normalize();
 
 directionalLight.layers.enable(FOREGROUND_CUBE_LAYER);
+directionalLight.layers.enable(2);
+directionalLight.layers.enable(3);
 
 scene.add(
     directionalLight
@@ -150,6 +155,8 @@ const ambientLight =
     );
 
 ambientLight.layers.enable(FOREGROUND_CUBE_LAYER);
+ambientLight.layers.enable(2);
+ambientLight.layers.enable(3);
 
 scene.add(
     ambientLight
@@ -324,6 +331,7 @@ function createCube() {
 
 /* 初始方块数量 */
 const initialCubeCount = 640;
+const calamityCubes = createCalamityCubes(scene, initialCubeCount);
 
 for (
     let index = 0;
@@ -544,6 +552,20 @@ function driftBackgroundCube(cube, speed) {
     cube.position.y -= cube.userData.speedY * speed;
 }
 
+// Turn along an arc so even a cube with a nearly vertical native drift
+// keeps moving when the rising field hands control back to the site.
+function riseBackgroundCube(cube, speed, normal) {
+    const {speedX, speedY} = cube.userData;
+    const distance = Math.hypot(speedX, speedY) * speed;
+    if (normal === 0) {
+        cube.position.y += distance;
+        return;
+    }
+    const angle = Math.atan2(-speedX, -speedY) * normal;
+    cube.position.x += distance * Math.sin(angle);
+    cube.position.y += distance * Math.cos(angle);
+}
+
 function turnBackgroundCube(cube, speed) {
     cube.rotation.x += cube.userData.rotationSpeedX * speed;
     cube.rotation.y += cube.userData.rotationSpeedY * speed;
@@ -597,6 +619,7 @@ function clearCubePulse() {
 }
 
 function pulseVisibleCube() {
+    if (cubeScore && !cubeScore.flash) return;
     if (backgroundInteractionBlocked() || renderer.getContext().isContextLost()) return;
     const rect = backgroundCanvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -2063,6 +2086,24 @@ document.addEventListener(
  */
 function renderBackgroundLayers() {
     paintCubePulse();
+    const score = cubeScore;
+    if (!calamityCubes.begin(score, cubePulseSkin)) {
+        drawBackgroundLayers();
+        return;
+    }
+    try {
+        for (let i=0;i<cubes.length;i++) {
+            const mesh=cubes[i];
+            if (mesh.visible && !capturedBackgroundCubes.has(mesh)) calamityCubes.paint(mesh,i,score,camera);
+        }
+        calamityCubes.bake(renderer,camera);
+        drawBackgroundLayers();
+    } finally {
+        calamityCubes.finish();
+    }
+}
+
+function drawBackgroundLayers() {
     if (foregroundContext) {
         if (renderer.getContext().isContextLost()) return;
         prepareCapturedBackgroundLayer(FOREGROUND_CUBE_LAYER);
@@ -2116,6 +2157,10 @@ function animate(
     const speedMultiplier =
         window.globalSpeedMultiplier;
 
+    const score = cubeScore;
+    const coda = score?.phase === "acceptance" && !score.reduced ? score : null;
+    const nativeSpeed = score && !score.reduced ? score.tier * 2 : speedMultiplier;
+
     if (backgroundCubeDrag && backgroundInteractionBlocked()) finishBackgroundCubeDrag(true);
 
     /*
@@ -2134,11 +2179,13 @@ function animate(
 
         const isBeingDragged = backgroundCubeDrag?.mesh === cube;
         if (!isBeingDragged) {
-            driftBackgroundCube(cube, speedMultiplier);
+            if (coda?.upward > 0) riseBackgroundCube(cube, nativeSpeed, coda.normal);
+            else driftBackgroundCube(cube, nativeSpeed);
+            if (score && !score.reduced) recycleScoredCube(cube,index,score,camera);
             updateBackgroundCubeThrow(cube, throwFrameSeconds, speedMultiplier);
         }
 
-        turnBackgroundCube(cube, speedMultiplier);
+        turnBackgroundCube(cube,nativeSpeed*(score && !score.reduced ? score.spin : 1));
 
         const isOutsideHorizontalBoundary =
             cube.position.x <
@@ -2159,7 +2206,7 @@ function animate(
         if (
             !isBeingDragged &&
             (thrownBackgroundCubes.has(cube) ? isThrownBackgroundCubeOutside(cube)
-                : isOutsideHorizontalBoundary || isOutsideVerticalBoundary)
+                : isOutsideHorizontalBoundary || (isOutsideVerticalBoundary && !(score?.upward > .01 && !score.reduced)))
         ) {
             resetCube(
                 cube

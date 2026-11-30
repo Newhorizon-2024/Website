@@ -1,0 +1,111 @@
+.shadowflame-canvas { image-rendering: pixelated; }
+#calamity-sky, #calamity-veil {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    opacity: 0; transition: opacity .48s ease;
+}
+#calamity-sky { background: transparent; }
+#calamity-sky::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 45% 90%,#b41b2b,transparent 72%),
+        linear-gradient(120deg,#240408 2%,#842529 100%);
+    opacity: var(--calamity-ember,0);
+}
+#calamity-sky[data-phase="acceptance"]::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    --core: calc(var(--calamity-spread, 0) * 86%);
+    background: radial-gradient(ellipse farthest-corner at 90% 81%,
+        #fdfdfd var(--core),
+        rgb(247 247 247 / .96) calc(var(--core) + 13%),
+        rgb(228 228 228 / .69) calc(var(--core) + 32%),
+        rgb(192 192 192 / .24) calc(var(--core) + 51%),
+        rgb(172 172 172 / 0) calc(var(--core) + 73%));
+    opacity: var(--calamity-mono, 0);
+}
+#calamity-veil { background: url("../../images/bossrush-eyes/black-picture.png") center / 100% 100% no-repeat; }
+.calamity-playing #calamity-sky { opacity: 1; }
+.calamity-playing #calamity-veil { opacity: calc(var(--calamity-veil,0) * .58); }
+.calamity-playing #shadowflame-background.is-visible { opacity: var(--calamity-fire,.55); }
+.calamity-playing #shadowflame-background .shadowflame-sparks { filter: opacity(var(--calamity-sparks,1)); }
+
+#calamity-caption, #calamity-english {
+    position: absolute; pointer-events: none; user-select: none; opacity: 0;
+    transition: opacity .32s ease; text-align: center;
+}
+#calamity-caption {
+    top: calc(50% + clamp(1.8rem,3.7vw,3.4rem)); left: 50%;
+    transform: translateX(-50%); z-index: 2; width: min(85vw,54rem);
+    font: 500 clamp(1rem,2.1vw,1.9rem)/1.45 "Noto Sans CJK SC",sans-serif;
+    text-shadow: 0 1px 6px #000, 0 0 18px #0009; text-wrap: balance;
+}
+#calamity-english { inset: 0; overflow: hidden; z-index: 1; }
+.calamity-playing #calamity-caption { opacity: .94; }
+.calamity-playing #calamity-english { opacity: var(--lyric-opacity, .58); }
+.calamity-line {
+    position: absolute; top: 46%; left: 50%; transform: translate(-50%,-50%);
+    width: 95%; margin: 0; text-wrap: balance; font: italic bold 14vw/1 Georgia, serif;
+    color: #f8eee5; letter-spacing: normal;
+}
+.lyric-word { white-space: nowrap; display: inline-block; opacity: 0; transition: opacity .19s ease; }
+.lyric-word.sung { opacity: 1; }
+.lyric-word i {
+    display: inline-block; font-style: inherit;
+    mask-image: linear-gradient(to bottom, #000c 8%,#0008 45%,#0002 76%,transparent 96%);
+}
+/* The white field reaches the right side first. Keep a contrasting edge on
+   the letters while their ink darkens, including over passing foreground cubes. */
+.calamity-playing #calamity-sky[data-phase="acceptance"] ~ #content {
+    --lyric-opacity: .9;
+    --lyric-dark: clamp(0%, calc((var(--calamity-mono, 0) * .46 + var(--calamity-spread, 0) * 1.9 - .40) * 100%), 100%);
+}
+.calamity-playing #calamity-sky[data-phase="acceptance"] ~ #content .lyric-word i {
+    color: color-mix(in srgb, #faf8f5, #121212 var(--lyric-dark));
+    -webkit-text-stroke: clamp(1px, .035em, 2.5px) #242424;
+    paint-order: stroke fill;
+    text-shadow: 0 0 .022em #fff, 0 0 .056em rgb(255 255 255 / .76);
+    mask-image: linear-gradient(to bottom, #000 16%, #000e 48%, #0009 67%, transparent 97%);
+}
+.calamity-playing #calamity-sky[data-phase="acceptance"] ~ #content #calamity-caption:not(:empty) {
+    width: max-content; max-width: min(85vw, 54rem);
+    color: #fff; text-shadow: 0 1px 2px #151515;
+}
+.calamity-playing #calamity-sky[data-phase="acceptance"] ~ #content #calamity-caption:not(:empty)::before {
+    content: ''; position: absolute; inset: -.12em -.68em; z-index: -1;
+    background: rgb(12 12 12 / calc(.25 + .57 * var(--calamity-mono, 0)));
+    border-radius: .5em; filter: blur(.28em);
+}
+
+.calamity-line.burning { animation: calamity-paper-exit 1.95s linear both; }
+.calamity-line.burning .sung i {
+    animation: calamity-burn 1.25s var(--lag) cubic-bezier(.35,.06,.34,1) both;
+}
+/* Long instrumental gaps and movement boundaries use the last sung word as their exit cue. */
+.calamity-line.passage-end.burning { animation-duration: .72s; }
+.calamity-line.passage-end.burning .sung i {
+    animation-duration: .48s;
+    animation-delay: calc(var(--lag) * .32);
+}
+@keyframes calamity-paper-exit { 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes calamity-burn {
+    0% { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); }
+    40% { color: #ffc680; text-shadow: 0 .025em .025em #ed8039; }
+    76% { color: #be6037; clip-path: polygon(0 0,100% 0,100% 33%,70% 20%,40% 39%,0 17%); }
+    100% { opacity: 0; transform: translateY(-.46em) rotate(-3deg); clip-path: polygon(0 0,100% 0,100% 0,0 0); }
+}
+body:is(.locked,.is-another-world-obscured,.creator-lightbox-open) :is(#calamity-sky,#calamity-veil,#calamity-caption,#calamity-english) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+    .lyric-word { transition: none; }
+}
+
+
+/* Crisp static flame for reduced motion and WebGL fallback. */
+#shadowflame-background.is-fallback { background: transparent; }
+#shadowflame-background.use-still-flame:not(.sparks-only)::before,
+.effect-preview-fire.use-still-flame[data-effect="flame"]::before {
+    content: ""; position: absolute; inset: 0;
+    background: #eee;
+    background: color-mix(in srgb, #eee, #ee3829 calc(var(--calamity-red,0) * 100%));
+    mask: var(--still-flame) center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+}
+.use-still-flame .shadowflame-canvas { visibility: hidden; }
+.effect-preview-fire { --calamity-red: 0; }
