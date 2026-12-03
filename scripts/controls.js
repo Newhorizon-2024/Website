@@ -9,7 +9,7 @@ import {
 
 import {
     initializeMusicControls
-} from "./music-controls/player.js?v=26.11.30.1";
+} from "./music-controls/player.js?v=26.12.03.1";
 
 
 /* ===========================

@@ -1,4 +1,4 @@
-import { syncCalamityFilm } from "./calamity-film.js?v=26.11.30.1";
+import { syncCalamityFilm } from "./calamity-film.js?v=26.12.03.1";
 import { songEffects, effectLevel, initializeEffectMenu, followsSong } from "./effect-menu.js?v=26.11.30.1";
 import { mobileDevice, readPad } from "../device-input.js?v=26.11.24.1";
 import { applyShadowflameSong } from "../effects/shadowflame.js?v=26.11.28.5";

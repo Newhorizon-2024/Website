@@ -47,10 +47,13 @@ function fitEnglish() {
     }
     english.style.fontSize=size+'px';
 }
+function cueStart([start, , tokens]) {
+    return start + Math.min(0, tokens[0]?.[0] ?? 0);
+}
 function cueAt(ms) {
     if (!cues) return -1;
     let lo=0,hi=cues.length;
-    while(lo<hi){const mid=(lo+hi)>>>1;if(cues[mid][0]<=ms) lo=mid+1;else hi=mid;}
+    while(lo<hi){const mid=(lo+hi)>>>1;if(cueStart(cues[mid])<=ms) lo=mid+1;else hi=mid;}
     const i=lo-1;
     return i>=0 && ms<cues[i][0]+cues[i][1] ? i : -1;
 }
@@ -69,7 +72,7 @@ function changeLine(next) {
         }
     }
     english=null; words=[]; sung=-1; index=next;
-    caption.textContent=next<0 ? '' : cues[next][3];
+
     if(next<0)return;
     english=document.createElement('div');
     english.className='calamity-line';
@@ -91,10 +94,12 @@ function changeLine(next) {
 function showLine(ms) {
     const next=cueAt(ms);
     if(next!==index)changeLine(next);
+    const translation=next>=0 && ms>=cues[next][0] ? cues[next][3] : '';
+    if(caption.textContent!==translation)caption.textContent=translation;
     if(next<0)return;
     const row=cues[next];
     let count=0;
-    while(count<words.length && (reduced || row[2][count][0]<=ms-row[0])) count++;
+    while(count<words.length && ((reduced && ms>=row[0]) || row[2][count][0]<=ms-row[0])) count++;
     if(count!==sung){words.forEach((el,i)=>el.classList.toggle('sung',i<count));sung=count;}
 }
 function render() {
@@ -132,6 +137,6 @@ export function syncCalamityFilm(media, selected, reduce, automatic, updateTier,
     }
     audio=media;
     if(!sky)prepare();
-    loading??=import('./calamity-lyrics.js?v=26.11.30.1').then(module=>{cues=module.cues;if(active)showLine(audio.currentTime*1000);}).catch(()=>{loading=null;});
+    loading??=import('./calamity-lyrics.js?v=26.12.03.1').then(module=>{cues=module.cues;if(active)showLine(audio.currentTime*1000);}).catch(()=>{loading=null;});
     root.classList.add('calamity-playing'); render();
 }
