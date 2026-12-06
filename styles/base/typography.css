@@ -1,0 +1,45 @@
+/* 里字 / Inner Type 1.040 */
+@font-face {
+    font-family: "Inner Type";
+    src: url("../../fonts/inner-type/1.040/InnerType-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inner Type";
+    src: url("../../fonts/inner-type/1.040/InnerType-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inner Type";
+    src: url("../../fonts/inner-type/1.040/InnerType-Light.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+}
+
+:root {
+    --site-font: "Inner Type", "Roboto", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+#calamity-caption,
+.image-load-retry,
+.worldview-directory-label,
+.things-wheel-fuzzy-text,
+.colosseum-title-en,
+.colosseum-game-en,
+.inner-domain-title-en,
+.mineash-title-en {
+    font-family: var(--site-font);
+}
+
+#countdown {
+    font-weight: 300;
+}
