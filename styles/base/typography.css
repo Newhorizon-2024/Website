@@ -1,21 +1,21 @@
-/* 里字 / Inner Type 1.040 */
+/* 里字 / Inner Type 1.050 */
 @font-face {
     font-family: "Inner Type";
-    src: url("../../fonts/inner-type/1.040/InnerType-Regular.woff2") format("woff2");
+    src: url("../../fonts/inner-type/1.050/InnerType-Regular.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
 }
 
 @font-face {
     font-family: "Inner Type";
-    src: url("../../fonts/inner-type/1.040/InnerType-Bold.woff2") format("woff2");
+    src: url("../../fonts/inner-type/1.050/InnerType-Bold.woff2") format("woff2");
     font-weight: 700;
     font-display: swap;
 }
 
 @font-face {
     font-family: "Inner Type";
-    src: url("../../fonts/inner-type/1.040/InnerType-Light.woff2") format("woff2");
+    src: url("../../fonts/inner-type/1.050/InnerType-Light.woff2") format("woff2");
     font-weight: 300;
     font-display: swap;
 }
