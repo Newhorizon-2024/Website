@@ -1,27 +1,172 @@
-/* 里字 / Inner Type 1.050 */
+/* Innertype 1.060 */
+
 @font-face {
-    font-family: "Inner Type";
-    src: url("../../fonts/inner-type/1.050/InnerType-Regular.woff2") format("woff2");
+    font-family: "Innertype";
+    src: url("../../fonts/inner-type/1.060/Innertype-Regular.woff2") format("woff2");
     font-weight: 400;
     font-display: swap;
 }
 
 @font-face {
-    font-family: "Inner Type";
-    src: url("../../fonts/inner-type/1.050/InnerType-Bold.woff2") format("woff2");
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Regular-3400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+3400-4DBF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Regular-4E00.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+4E00-61FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Regular-6200.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+6200-75FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Regular-7600.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+7600-89FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Regular-8A00.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+8A00-9FFF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Regular-20000.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+20000-323AF;
+}
+
+@font-face {
+    font-family: "Innertype";
+    src: url("../../fonts/inner-type/1.060/Innertype-Bold.woff2") format("woff2");
     font-weight: 700;
     font-display: swap;
 }
 
 @font-face {
-    font-family: "Inner Type";
-    src: url("../../fonts/inner-type/1.050/InnerType-Light.woff2") format("woff2");
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Bold-3400.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+3400-4DBF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Bold-4E00.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+4E00-61FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Bold-6200.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+6200-75FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Bold-7600.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+7600-89FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Bold-8A00.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+8A00-9FFF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Bold-20000.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+20000-323AF;
+}
+
+@font-face {
+    font-family: "Innertype";
+    src: url("../../fonts/inner-type/1.060/Innertype-Light.woff2") format("woff2");
     font-weight: 300;
     font-display: swap;
 }
 
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Light-3400.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+    unicode-range: U+3400-4DBF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Light-4E00.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+    unicode-range: U+4E00-61FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Light-6200.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+    unicode-range: U+6200-75FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Light-7600.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+    unicode-range: U+7600-89FF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Light-8A00.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+    unicode-range: U+8A00-9FFF;
+}
+
+@font-face {
+    font-family: "Innertype Extended";
+    src: url("../../fonts/inner-type/1.060/Innertype-Light-20000.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+    unicode-range: U+20000-323AF;
+}
+
 :root {
-    --site-font: "Inner Type", "Roboto", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --site-font: "Innertype", "Innertype Extended", "Roboto", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
 }
 
 body,
