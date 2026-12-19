@@ -185,6 +185,10 @@ textarea,
     font-family: var(--site-font);
 }
 
+#overlay > h1 {
+    font-family: "Roboto", "Noto Sans CJK SC", sans-serif;
+}
+
 #countdown {
     font-weight: 300;
 }
